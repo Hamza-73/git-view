@@ -1,51 +1,99 @@
 "use client";
 
-import React from "react";
-import { MoveRight, Github } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Github, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
+import { Button } from "@/components/ui/button";
+import ProductPreview from "./product-preview";
 
 export default function Hero() {
   const router = useRouter();
   const { data: session } = useSession();
 
   return (
-    <section className="relative bg-gradient-to-b from-gray-900 via-gray-950 to-black text-white lg:py-36 py-20 overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-purple-600/15 rounded-full blur-[120px] pointer-events-none" />
+    <section className="relative overflow-hidden border-b border-border">
+      <div className="pointer-events-none absolute inset-0 bg-grid opacity-40" />
 
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center max-w-4xl mx-auto">
-          <div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/50 mb-6">
-              ✨ GitHub Analytics & Developer Profiles
-            </span>
-            <h1 className="lg:text-7xl text-4xl font-extrabold mb-6 tracking-tight leading-tight">
-              Visualize Your <span className="text-purple-500">GitHub</span> Repositories & Stats
-            </h1>
-            <p className="text-lg md:text-xl mb-10 text-gray-400 max-w-2xl mx-auto">
-              Track repository metrics, star counts, language distributions, and commit activities effortlessly with Git View.
-            </p>
-          </div>
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-24">
+        <div>
+          <p className="label-mono flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-primary" />
+            GitHub analytics
+          </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]">
+            GitHub stats,
+            <br />
+            <span className="text-muted-foreground">without the noise.</span>
+          </h1>
+
+          <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+            Repositories, stars, forks, language mix, and a year of contributions for
+            any public GitHub account. No dashboards to configure, no data stored.
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
-              className="cursor-pointer bg-purple-700 hover:bg-purple-600 text-white px-8 py-6 rounded-xl font-bold shadow-lg shadow-purple-950/50 transition-all text-base"
               size="lg"
               onClick={() => router.push("/dashboard")}
+              className="h-11 px-5 text-[13px] font-medium"
             >
-              View Dashboard <MoveRight className="ml-2 w-5 h-5" />
+              Open dashboard
+              <ArrowRight className="size-4" />
             </Button>
-
             <Button
-              className="cursor-pointer bg-gray-900 hover:bg-gray-800 text-white border border-gray-800 px-8 py-6 rounded-xl font-bold shadow-lg transition-all text-base"
               size="lg"
-              onClick={() => (session ? router.push("/dashboard") : signIn("github"))}
+              variant="outline"
+              onClick={() => router.push("/search")}
+              className="h-11 border-border bg-transparent px-5 text-[13px] font-medium hover:bg-accent"
             >
-              <Github className="mr-2 w-5 h-5 text-purple-400" />
-              {session ? "Go to Profile" : "Sign in with GitHub"}
+              <Search className="size-4" />
+              Search a profile
             </Button>
           </div>
+
+          <p className="mt-4 flex items-center gap-2 text-[12px] text-muted-foreground">
+            <Github className="size-3.5" />
+            {session ? (
+              <button
+                type="button"
+                onClick={() => router.push("/dashboard")}
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Signed in as {session.user?.name}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => signIn("github")}
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Sign in with GitHub
+              </button>
+            )}
+            <span>for private repos and a higher rate limit.</span>
+          </p>
+
+          <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-5">
+            {[
+              ["Search", "no signup"],
+              ["Data", "GitHub API"],
+              ["Theme", "light / dark"],
+            ].map(([term, detail]) => (
+              <div key={term}>
+                <dt className="label-mono text-[10px]">{term}</dt>
+                <dd className="mt-1 font-mono text-[11px] text-foreground">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="relative">
+          <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <span>Preview</span>
+            <span>sample data</span>
+          </div>
+          <ProductPreview />
         </div>
       </div>
     </section>

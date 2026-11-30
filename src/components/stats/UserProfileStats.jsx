@@ -1,51 +1,72 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Users,
-  UserPlus,
-  BookOpen,
-  Star,
-  GitFork,
-  MapPin,
-  Building,
-  Link as LinkIcon,
-  Calendar,
-  Search,
-  Filter,
-  ArrowUpDown,
-  Code2,
   Activity,
-  Github,
   AlertCircle,
-  ExternalLink,
+  ArrowUpDown,
+  ArrowUpRight,
+  BookOpen,
+  Building,
+  Calendar,
+  Code2,
+  Filter,
+  GitFork,
+  Github,
+  Link as LinkIcon,
+  MapPin,
+  Search,
+  Star,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import RepoCard from "./RepoCard";
 
-export default function UserProfileStats({ username, isOwnProfile = false, accessToken = null }) {
+const BAR_SHADES = [
+  "bg-primary",
+  "bg-primary/75",
+  "bg-primary/55",
+  "bg-primary/40",
+  "bg-primary/25",
+  "bg-muted-foreground/30",
+];
+
+function compact(value) {
+  if (value === null || value === undefined) return "N/A";
+  return new Intl.NumberFormat("en", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+export default function UserProfileStats({
+  username,
+  isOwnProfile = false,
+  accessToken = null,
+}) {
   const [profile, setProfile] = useState(null);
   const [repos, setRepos] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filters & Sorting state
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLang, setSelectedLang] = useState("ALL");
-  const [sortBy, setSortBy] = useState("stars"); // "stars", "forks", "updated", "name"
+  const [sortBy, setSortBy] = useState("stars");
 
   useEffect(() => {
     let isMounted = true;
+
     async function fetchData() {
       setLoading(true);
       setError(null);
+
       try {
         const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
 
-        // 1. Fetch Profile
-        const profileUrl = isOwnProfile && accessToken
-          ? "https://api.github.com/user"
-          : `https://api.github.com/users/${encodeURIComponent(username)}`;
+        const profileUrl =
+          isOwnProfile && accessToken
+            ? "https://api.github.com/user"
+            : `https://api.github.com/users/${encodeURIComponent(username)}`;
 
         const profileRes = await fetch(profileUrl, { headers });
         if (!profileRes.ok) {
@@ -53,13 +74,14 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
             throw new Error(`GitHub user "${username}" was not found.`);
           }
           if (profileRes.status === 403) {
-            throw new Error("GitHub API rate limit exceeded. Please try again later or sign in.");
+            throw new Error(
+              "GitHub API rate limit exceeded. Sign in or try again later."
+            );
           }
-          throw new Error(`Failed to load profile (${profileRes.status})`);
+          throw new Error(`Failed to load profile (${profileRes.status}).`);
         }
         const profileData = await profileRes.json();
 
-        // 2. Fetch All Repos (Paginated)
         const fetchRepos = async (url, acc = []) => {
           const res = await fetch(url, { headers });
           if (!res.ok) return acc;
@@ -75,13 +97,13 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
         };
 
         const targetUser = profileData.login;
-        const reposUrl = isOwnProfile && accessToken
-          ? "https://api.github.com/user/repos?per_page=100&sort=updated"
-          : `https://api.github.com/users/${encodeURIComponent(targetUser)}/repos?per_page=100&sort=updated`;
+        const reposUrl =
+          isOwnProfile && accessToken
+            ? "https://api.github.com/user/repos?per_page=100&sort=updated"
+            : `https://api.github.com/users/${encodeURIComponent(targetUser)}/repos?per_page=100&sort=updated`;
 
         const reposData = await fetchRepos(reposUrl);
 
-        // 3. Fetch Recent Public Events
         let eventsData = [];
         try {
           const eventsRes = await fetch(
@@ -92,7 +114,7 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
             eventsData = await eventsRes.json();
           }
         } catch (e) {
-          console.warn("Could not fetch events", e);
+          // activity is optional
         }
 
         if (isMounted) {
@@ -110,12 +132,12 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
     if (username || (isOwnProfile && accessToken)) {
       fetchData();
     }
+
     return () => {
       isMounted = false;
     };
   }, [username, isOwnProfile, accessToken]);
 
-  // Calculated Metrics
   const stats = useMemo(() => {
     if (!repos.length) return { totalStars: 0, totalForks: 0, languages: {} };
     let totalStars = 0;
@@ -133,7 +155,6 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
     return { totalStars, totalForks, languages };
   }, [repos]);
 
-  // Language Breakdown sorted by count
   const topLanguages = useMemo(() => {
     const entries = Object.entries(stats.languages);
     entries.sort((a, b) => b[1] - a[1]);
@@ -141,17 +162,17 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
     return entries.map(([lang, count]) => ({
       lang,
       count,
-      percent: Math.round((count / totalReposWithLang) * 100),
+      percent: totalReposWithLang ? Math.round((count / totalReposWithLang) * 100) : 0,
     }));
   }, [stats.languages]);
 
-  // Filtered & Sorted Repositories
   const filteredRepos = useMemo(() => {
     return repos
       .filter((repo) => {
         const matchesSearch =
           repo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (repo.description && repo.description.toLowerCase().includes(searchTerm.toLowerCase()));
+          (repo.description &&
+            repo.description.toLowerCase().includes(searchTerm.toLowerCase()));
         const matchesLang = selectedLang === "ALL" || repo.language === selectedLang;
         return matchesSearch && matchesLang;
       })
@@ -166,15 +187,24 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="animate-pulse space-y-8">
-          <div className="h-44 bg-gray-900/80 rounded-2xl border border-gray-800" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 bg-gray-900/80 rounded-xl border border-gray-800" />
-            ))}
+      <div className="animate-pulse space-y-8 pt-10">
+        <div className="flex items-center gap-4">
+          <div className="size-20 rounded-full border border-border bg-muted" />
+          <div className="space-y-2">
+            <div className="h-5 w-44 rounded bg-muted" />
+            <div className="h-3 w-28 rounded bg-muted" />
+            <div className="h-3 w-56 rounded bg-muted" />
           </div>
-          <div className="h-96 bg-gray-900/80 rounded-xl border border-gray-800" />
+        </div>
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 bg-card" />
+          ))}
+        </div>
+        <div className="h-64 rounded-lg border border-border bg-card" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="h-36 rounded-lg border border-border bg-card" />
+          <div className="h-36 rounded-lg border border-border bg-card" />
         </div>
       </div>
     );
@@ -182,11 +212,19 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
 
   if (error) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <div className="bg-red-950/40 border border-red-900/60 rounded-2xl p-8 backdrop-blur-md">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">User Not Found or Error</h2>
-          <p className="text-gray-400 text-sm">{error}</p>
+      <div className="mx-auto max-w-md py-20 text-center">
+        <div className="rounded-lg border border-border bg-card p-6">
+          <AlertCircle className="mx-auto size-5 text-destructive" strokeWidth={1.75} />
+          <h2 className="mt-4 text-[14px] font-medium">Couldn&apos;t load this profile</h2>
+          <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{error}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.location.reload()}
+            className="mt-5 border-border bg-transparent text-[12px] hover:bg-accent"
+          >
+            Try again
+          </Button>
         </div>
       </div>
     );
@@ -199,319 +237,329 @@ export default function UserProfileStats({ username, isOwnProfile = false, acces
     year: "numeric",
   });
 
+  const metrics = [
+    {
+      label: "Repositories",
+      value: compact(profile.public_repos + (profile.total_private_repos || 0)),
+      icon: BookOpen,
+    },
+    { label: "Stars", value: compact(stats.totalStars), icon: Star },
+    { label: "Forks", value: compact(stats.totalForks), icon: GitFork },
+    {
+      label: "Top language",
+      value: topLanguages[0]?.lang || "N/A",
+      icon: Code2,
+      compactText: true,
+    },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-      {/* Profile Header Banner */}
-      <div className="relative bg-gradient-to-br from-gray-900 via-gray-950 to-black border border-purple-900/40 rounded-2xl p-6 md:p-8 shadow-2xl overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="space-y-10 pt-10">
+      {/* Identity */}
+      <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-start">
+        <img
+          src={profile.avatar_url}
+          alt={profile.login}
+          className="size-20 shrink-0 rounded-full border border-border object-cover sm:size-24"
+        />
 
-        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 relative z-10">
-          <div className="relative group">
-            <img
-              src={profile.avatar_url}
-              alt={profile.login}
-              className="w-28 h-28 md:w-36 md:h-36 rounded-full border-4 border-purple-600/50 shadow-xl object-cover"
-            />
-            <a
-              href={profile.html_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="absolute bottom-1 right-1 bg-purple-700 text-white p-2 rounded-full shadow-lg hover:bg-purple-600 transition-transform transform hover:scale-110"
-              title="Open GitHub Profile"
-            >
-              <Github className="w-4 h-4" />
-            </a>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              {profile.name || profile.login}
+            </h1>
+            <span className="font-mono text-[13px] text-muted-foreground">
+              @{profile.login}
+            </span>
+            {isOwnProfile && (
+              <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                you
+              </span>
+            )}
           </div>
 
-          <div className="flex-1 text-center md:text-left space-y-3">
-            <div>
-              <div className="flex flex-col md:flex-row md:items-center gap-2">
-                <h1 className="text-2xl md:text-3xl font-extrabold text-white">
-                  {profile.name || profile.login}
-                </h1>
-                <span className="text-purple-400 font-mono text-sm">@{profile.login}</span>
-                {isOwnProfile && (
-                  <span className="self-center md:self-auto px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-900/60 text-purple-200 border border-purple-700/50">
-                    Your Profile
-                  </span>
-                )}
-              </div>
-              {profile.bio && <p className="text-gray-300 text-sm mt-2 max-w-2xl">{profile.bio}</p>}
-            </div>
+          {profile.bio && (
+            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+              {profile.bio}
+            </p>
+          )}
 
-            {/* Profile Meta Info */}
-            <div className="flex flex-wrap justify-center md:justify-start gap-y-2 gap-x-5 text-xs text-gray-400">
-              {profile.company && (
-                <span className="flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-purple-400" />
-                  {profile.company}
-                </span>
-              )}
-              {profile.location && (
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-purple-400" />
-                  {profile.location}
-                </span>
-              )}
-              {profile.blog && (
-                <a
-                  href={profile.blog.startsWith("http") ? profile.blog : `https://${profile.blog}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 hover:text-purple-400 transition-colors"
-                >
-                  <LinkIcon className="w-3.5 h-3.5 text-purple-400" />
-                  {profile.blog.replace(/^https?:\/\//, "")}
-                </a>
-              )}
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-muted-foreground">
+            {profile.company && (
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-purple-400" /> Joined {joinDate}
+                <Building className="size-3.5" strokeWidth={1.75} />
+                {profile.company}
               </span>
+            )}
+            {profile.location && (
+              <span className="flex items-center gap-1.5">
+                <MapPin className="size-3.5" strokeWidth={1.75} />
+                {profile.location}
+              </span>
+            )}
+            {profile.blog && (
+              <a
+                href={profile.blog.startsWith("http") ? profile.blog : `https://${profile.blog}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 transition-colors hover:text-foreground"
+              >
+                <LinkIcon className="size-3.5" strokeWidth={1.75} />
+                {profile.blog.replace(/^https?:\/\//, "")}
+              </a>
+            )}
+            <span className="flex items-center gap-1.5">
+              <Calendar className="size-3.5" strokeWidth={1.75} />
+              Joined {joinDate}
+            </span>
+          </div>
+
+          <div className="mt-3 flex items-center gap-5 text-[12px] text-muted-foreground">
+            <span>
+              <strong className="font-mono text-[13px] font-medium text-foreground">
+                {compact(profile.followers)}
+              </strong>{" "}
+              followers
+            </span>
+            <span>
+              <strong className="font-mono text-[13px] font-medium text-foreground">
+                {compact(profile.following)}
+              </strong>{" "}
+              following
+            </span>
+          </div>
+        </div>
+
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="h-8 w-fit gap-1.5 border-border bg-transparent text-[12px] hover:bg-accent"
+        >
+          <a href={profile.html_url} target="_blank" rel="noopener noreferrer">
+            <Github className="size-3.5" />
+            GitHub
+            <ArrowUpRight className="size-3" />
+          </a>
+        </Button>
+      </header>
+
+      {/* Totals */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
+        {metrics.map((metric) => (
+          <div key={metric.label} className="bg-card p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+              <p className="label-mono text-[10px]">{metric.label}</p>
+              <metric.icon
+                className="size-3.5 text-muted-foreground/70"
+                strokeWidth={1.75}
+              />
             </div>
-
-            {/* Social Followers stats */}
-            <div className="flex justify-center md:justify-start items-center gap-6 pt-2 text-xs">
-              <span className="text-gray-300">
-                <strong className="text-white text-sm font-semibold">{profile.followers}</strong>{" "}
-                <span className="text-gray-400">followers</span>
-              </span>
-              <span className="text-gray-300">
-                <strong className="text-white text-sm font-semibold">{profile.following}</strong>{" "}
-                <span className="text-gray-400">following</span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Metrics Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex items-center gap-4 hover:border-purple-500/40 transition-colors">
-          <div className="p-3 bg-purple-950/80 text-purple-400 rounded-lg border border-purple-800/40">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-400 font-medium">Repositories</p>
-            <p className="text-xl font-bold text-white">{profile.public_repos + (profile.total_private_repos || 0)}</p>
-          </div>
-        </div>
-
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex items-center gap-4 hover:border-yellow-500/40 transition-colors">
-          <div className="p-3 bg-yellow-950/80 text-yellow-400 rounded-lg border border-yellow-800/40">
-            <Star className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-400 font-medium">Total Stars</p>
-            <p className="text-xl font-bold text-white">{stats.totalStars}</p>
-          </div>
-        </div>
-
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex items-center gap-4 hover:border-blue-500/40 transition-colors">
-          <div className="p-3 bg-blue-950/80 text-blue-400 rounded-lg border border-blue-800/40">
-            <GitFork className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-400 font-medium">Total Forks</p>
-            <p className="text-xl font-bold text-white">{stats.totalForks}</p>
-          </div>
-        </div>
-
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex items-center gap-4 hover:border-emerald-500/40 transition-colors">
-          <div className="p-3 bg-emerald-950/80 text-emerald-400 rounded-lg border border-emerald-800/40">
-            <Code2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-400 font-medium">Top Language</p>
-            <p className="text-base font-bold text-white truncate max-w-[100px]">
-              {topLanguages[0]?.lang || "N/A"}
+            <p
+              className={`mt-3 font-mono font-medium tabular-nums ${
+                metric.compactText
+                  ? "truncate text-lg leading-6"
+                  : "text-xl leading-6"
+              }`}
+            >
+              {metric.value}
             </p>
           </div>
-        </div>
+        ))}
       </div>
 
-      {/* GitHub Contribution Graph & Activity Chart */}
-      <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Activity className="w-4 h-4 text-purple-400" /> GitHub Contribution Graph
+      {/* Contributions */}
+      <section>
+        <div className="flex items-baseline justify-between border-b border-border pb-3">
+          <h2 className="flex items-center gap-2 text-[14px] font-medium">
+            <Activity className="size-4 text-muted-foreground" strokeWidth={1.75} />
+            Contributions
           </h2>
-          <span className="text-xs text-gray-400">Past year contributions</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <span className="sm:hidden">swipe · 12 mo</span>
+            <span className="hidden sm:inline">last 12 months</span>
+          </span>
         </div>
 
-        {/* Contribution Heatmap SVG */}
-        <div className="overflow-x-auto bg-gray-950/80 p-4 rounded-xl border border-gray-800 flex justify-center items-center">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-card p-4">
           <img
-            src={`https://ghchart.rshah.org/9333ea/${profile.login}`}
-            alt={`${profile.login}'s GitHub Contribution Chart`}
-            className="w-full min-w-[700px] h-auto rounded invert-[0.15] contrast-125"
+            src={`https://ghchart.rshah.org/2da44e/${profile.login}`}
+            alt={`${profile.login}'s GitHub contribution chart`}
+            className="h-auto w-full min-w-[680px] dark:invert dark:hue-rotate-180"
             loading="lazy"
           />
         </div>
-      </div>
+      </section>
 
-      {/* Language Distribution Breakdown */}
+      {/* Languages */}
       {topLanguages.length > 0 && (
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-purple-400" /> Language Distribution
-          </h2>
+        <section>
+          <div className="flex items-baseline justify-between border-b border-border pb-3">
+            <h2 className="flex items-center gap-2 text-[14px] font-medium">
+              <Code2 className="size-4 text-muted-foreground" strokeWidth={1.75} />
+              Languages
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              by repo count
+            </span>
+          </div>
 
-          {/* Bar Visualization */}
-          <div className="h-3 w-full bg-gray-950 rounded-full flex overflow-hidden gap-0.5 border border-gray-800">
-            {topLanguages.slice(0, 6).map((item, idx) => {
-              const bgColors = [
-                "bg-purple-500",
-                "bg-blue-500",
-                "bg-yellow-400",
-                "bg-emerald-500",
-                "bg-pink-500",
-                "bg-orange-500",
-              ];
-              return (
+          <div className="mt-4 rounded-lg border border-border bg-card p-5">
+            <div className="flex h-2 w-full gap-px overflow-hidden rounded-full bg-muted">
+              {topLanguages.slice(0, 6).map((item, index) => (
                 <div
                   key={item.lang}
                   style={{ width: `${item.percent}%` }}
-                  className={`${bgColors[idx % bgColors.length]} h-full transition-all`}
+                  className={`${BAR_SHADES[index % BAR_SHADES.length]} h-full`}
                   title={`${item.lang}: ${item.percent}%`}
                 />
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-            {topLanguages.slice(0, 6).map((item) => (
-              <div key={item.lang} className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-400" />
-                <span className="text-gray-300 font-medium">{item.lang}</span>
-                <span className="text-gray-500">({item.percent}%)</span>
-              </div>
-            ))}
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              {topLanguages.slice(0, 6).map((item, index) => (
+                <div key={item.lang} className="flex items-center gap-2 text-[12px]">
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${BAR_SHADES[index % BAR_SHADES.length]}`}
+                  />
+                  <span className="truncate text-foreground/90">{item.lang}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {item.percent}%
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Repositories Browser & Filters */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-4">
-          <div>
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-purple-400" />
-              Repositories
-              <span className="text-xs bg-purple-950 text-purple-300 px-2 py-0.5 rounded-full border border-purple-800/40">
-                {filteredRepos.length} of {repos.length}
-              </span>
-            </h2>
-          </div>
+      {/* Repositories */}
+      <section>
+        <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="flex items-baseline gap-2 text-[14px] font-medium">
+            <BookOpen className="size-4 self-center text-muted-foreground" strokeWidth={1.75} />
+            Repositories
+            <span className="font-mono text-[11px] font-normal text-muted-foreground">
+              {filteredRepos.length}/{repos.length}
+            </span>
+          </h2>
 
-          {/* Controls: Search, Language Filter, Sort */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[180px]">
-              <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-gray-500" />
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 flex items-center sm:col-span-1">
+              <Search className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Find repo..."
+                placeholder="Find a repo"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 bg-gray-950 border border-gray-800 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-2 text-[12px] text-foreground placeholder:text-muted-foreground/70 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 sm:w-44"
               />
             </div>
 
-            {/* Language filter */}
-            <div className="flex items-center gap-1.5 bg-gray-950 border border-gray-800 rounded-lg px-2 py-1 text-xs">
-              <Filter className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <div className="relative flex items-center">
+              <Filter className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
               <select
                 value={selectedLang}
-                onChange={(e) => setSelectedLang(e.target.value)}
-                className="bg-transparent text-gray-300 focus:outline-none cursor-pointer"
+                onChange={(event) => setSelectedLang(event.target.value)}
+                aria-label="Filter by language"
+                className="h-8 w-full cursor-pointer appearance-none rounded-md border border-input bg-background pl-8 pr-7 text-[12px] text-muted-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20"
               >
-                <option value="ALL" className="bg-gray-900 text-white">
-                  All Languages
-                </option>
+                <option value="ALL">All languages</option>
                 {topLanguages.map((item) => (
-                  <option key={item.lang} value={item.lang} className="bg-gray-900 text-white">
+                  <option key={item.lang} value={item.lang}>
                     {item.lang} ({item.count})
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 bg-gray-950 border border-gray-800 rounded-lg px-2 py-1 text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+            <div className="relative flex items-center">
+              <ArrowUpDown className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent text-gray-300 focus:outline-none cursor-pointer"
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Sort repositories"
+                className="h-8 w-full cursor-pointer appearance-none rounded-md border border-input bg-background pl-8 pr-7 text-[12px] text-muted-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20"
               >
-                <option value="stars" className="bg-gray-900 text-white">
-                  Most Stars
-                </option>
-                <option value="forks" className="bg-gray-900 text-white">
-                  Most Forks
-                </option>
-                <option value="updated" className="bg-gray-900 text-white">
-                  Recently Updated
-                </option>
-                <option value="name" className="bg-gray-900 text-white">
-                  Name (A-Z)
-                </option>
+                <option value="stars">Most stars</option>
+                <option value="forks">Most forks</option>
+                <option value="updated">Recently updated</option>
+                <option value="name">Name (A-Z)</option>
               </select>
             </div>
           </div>
         </div>
 
-        {/* Repos Grid */}
         {filteredRepos.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {filteredRepos.map((repo) => (
               <RepoCard key={repo.id} repo={repo} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-gray-900/40 rounded-xl border border-gray-800">
-            <p className="text-gray-400 text-sm">No repositories found matching your filters.</p>
+          <div className="mt-4 rounded-lg border border-dashed border-border py-10 text-center text-[13px] text-muted-foreground">
+            No repositories match these filters.
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Recent Public Activity Timeline */}
+      {/* Activity */}
       {events.length > 0 && (
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Activity className="w-4 h-4 text-purple-400" /> Recent Public Activity
-          </h2>
-          <div className="space-y-3">
-            {events.slice(0, 5).map((event) => {
+        <section>
+          <div className="flex items-baseline justify-between border-b border-border pb-3">
+            <h2 className="flex items-center gap-2 text-[14px] font-medium">
+              <Activity className="size-4 text-muted-foreground" strokeWidth={1.75} />
+              Recent activity
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              public events
+            </span>
+          </div>
+
+          <ul className="mt-4 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+            {events.slice(0, 6).map((event) => {
               const eventDate = new Date(event.created_at).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
               });
+
               let eventLabel = event.type.replace("Event", "");
-              if (event.type === "PushEvent") eventLabel = `Pushed ${event.payload?.commits?.length || 1} commit(s) to`;
-              if (event.type === "CreateEvent") eventLabel = `Created ${event.payload?.ref_type || "repo"} in`;
-              if (event.type === "WatchEvent") eventLabel = "Starred repo";
-              if (event.type === "ForkEvent") eventLabel = "Forked repo";
+              if (event.type === "PushEvent")
+                eventLabel = `Pushed ${event.payload?.commits?.length || 1} commit(s) to`;
+              if (event.type === "CreateEvent")
+                eventLabel = `Created ${event.payload?.ref_type || "repository"} in`;
+              if (event.type === "WatchEvent") eventLabel = "Starred";
+              if (event.type === "ForkEvent") eventLabel = "Forked";
+              if (event.type === "IssuesEvent") eventLabel = "Opened an issue in";
+              if (event.type === "PullRequestEvent") eventLabel = "Opened a pull request in";
 
               return (
-                <div key={event.id} className="flex items-center justify-between text-xs border-b border-gray-800/50 pb-2">
-                  <div className="flex items-center gap-2 truncate">
-                    <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" />
-                    <span className="text-gray-400">{eventLabel}</span>
-                    <a
-                      href={`https://github.com/${event.repo?.name}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-purple-300 font-semibold hover:underline truncate"
-                    >
-                      {event.repo?.name}
-                    </a>
+                <li
+                  key={event.id}
+                  className="flex items-start justify-between gap-4 px-4 py-2.5"
+                >
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/70" />
+                    <p className="truncate text-[12px] text-muted-foreground">
+                      {eventLabel}{" "}
+                      <a
+                        href={`https://github.com/${event.repo?.name}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-foreground underline-offset-4 hover:underline"
+                      >
+                        {event.repo?.name}
+                      </a>
+                    </p>
                   </div>
-                  <span className="text-gray-500 text-[11px] shrink-0">{eventDate}</span>
-                </div>
+                  <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                    {eventDate}
+                  </span>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
     </div>
   );

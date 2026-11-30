@@ -1,26 +1,30 @@
 "use client";
 
-import React from "react";
-import { Star, GitFork, AlertCircle, ExternalLink, Lock, Globe, Calendar } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { AlertCircle, ArrowUpRight, Calendar, GitFork, Globe, Lock, Star } from "lucide-react";
 
 const LANGUAGE_COLORS = {
-  JavaScript: "bg-yellow-400 text-black",
-  TypeScript: "bg-blue-500 text-white",
-  Python: "bg-green-500 text-white",
-  HTML: "bg-orange-500 text-white",
-  CSS: "bg-purple-500 text-white",
-  Java: "bg-red-500 text-white",
-  "C++": "bg-pink-500 text-white",
-  C: "bg-gray-400 text-black",
-  "C#": "bg-green-600 text-white",
-  Go: "bg-cyan-500 text-white",
-  Rust: "bg-amber-600 text-white",
-  PHP: "bg-indigo-400 text-white",
-  Ruby: "bg-red-600 text-white",
-  Shell: "bg-emerald-500 text-white",
-  Vue: "bg-emerald-400 text-black",
-  Svelte: "bg-orange-600 text-white",
+  JavaScript: "#f1e05a",
+  TypeScript: "#3178c6",
+  Python: "#3572a5",
+  HTML: "#e34c26",
+  CSS: "#563d7c",
+  Java: "#b07219",
+  "C++": "#f34b7d",
+  C: "#8b949e",
+  "C#": "#178600",
+  Go: "#00add8",
+  Rust: "#dea584",
+  PHP: "#4f5d95",
+  Ruby: "#701516",
+  Shell: "#89e051",
+  Vue: "#41b883",
+  Svelte: "#ff3e00",
+  Dart: "#00b4ab",
+  Kotlin: "#a97bff",
+  Swift: "#f05138",
+  SCSS: "#c6538c",
+  Lua: "#000080",
+  "Jupyter Notebook": "#da5b0b",
 };
 
 export default function RepoCard({ repo }) {
@@ -32,93 +36,90 @@ export default function RepoCard({ repo }) {
       })
     : null;
 
-  const langStyle =
-    LANGUAGE_COLORS[repo.language] || "bg-purple-600 text-white";
+  const languageColor = LANGUAGE_COLORS[repo.language] || "#8b949e";
 
   return (
-    <div className="group relative bg-gray-900/60 backdrop-blur-md border border-gray-800 hover:border-purple-500/50 rounded-xl p-5 transition-all duration-300 hover:shadow-lg hover:shadow-purple-950/30 flex flex-col justify-between">
+    <article className="group flex flex-col justify-between rounded-lg border border-border bg-card p-4 transition-colors hover:border-foreground/20">
       <div>
-        <div className="flex items-start justify-between gap-3 mb-2">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <a
-              href={repo.html_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-lg font-bold text-white group-hover:text-purple-400 transition-colors truncate flex items-center gap-1.5"
-            >
-              {repo.name}
-              <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity inline-block shrink-0" />
-            </a>
+        <div className="flex items-start justify-between gap-3">
+          <a
+            href={repo.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-foreground"
+          >
+            <span className="truncate">{repo.name}</span>
+            <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+          </a>
+
+          <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             {repo.private ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                <Lock className="w-3 h-3" /> Private
-              </span>
+              <>
+                <Lock className="size-3" strokeWidth={1.75} /> private
+              </>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Globe className="w-3 h-3" /> Public
-              </span>
+              <>
+                <Globe className="size-3" strokeWidth={1.75} /> public
+              </>
             )}
-          </div>
+          </span>
         </div>
 
-        <p className="text-sm text-gray-400 mb-4 line-clamp-2 min-h-[2.5rem]">
-          {repo.description || <span className="italic text-gray-600">No description provided</span>}
+        <p className="mt-1.5 line-clamp-2 min-h-[2.25rem] text-[12px] leading-relaxed text-muted-foreground">
+          {repo.description || (
+            <span className="italic text-muted-foreground/60">No description</span>
+          )}
         </p>
 
         {repo.topics && repo.topics.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
+          <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[10px] text-muted-foreground/80">
             {repo.topics.slice(0, 4).map((topic) => (
-              <Badge
-                key={topic}
-                variant="secondary"
-                className="bg-purple-950/50 text-purple-300 border border-purple-800/40 text-[11px] px-2 py-0"
-              >
-                #{topic}
-              </Badge>
+              <span key={topic}>#{topic}</span>
             ))}
             {repo.topics.length > 4 && (
-              <span className="text-xs text-gray-500 self-center">
-                +{repo.topics.length - 4} more
-              </span>
+              <span className="text-muted-foreground/50">+{repo.topics.length - 4}</span>
             )}
-          </div>
+          </p>
         )}
       </div>
 
-      <div className="pt-3 border-t border-gray-800/70 flex items-center justify-between text-xs text-gray-400 gap-2 flex-wrap">
-        <div className="flex items-center gap-4">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
           {repo.language && (
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className={`w-2.5 h-2.5 rounded-full inline-block ${langStyle}`} />
-              {repo.language}
+            <span className="flex items-center gap-1.5">
+              <span
+                className="size-2 rounded-full border border-black/20 dark:border-white/20"
+                style={{ backgroundColor: languageColor }}
+              />
+              <span className="font-sans text-[11px] text-muted-foreground">{repo.language}</span>
             </span>
           )}
 
-          <span className="flex items-center gap-1 hover:text-yellow-400 transition-colors" title="Stars">
-            <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500/20" />
+          <span className="flex items-center gap-1" title="Stars">
+            <Star className="size-3" strokeWidth={1.75} />
             {repo.stargazers_count}
           </span>
 
-          <span className="flex items-center gap-1 hover:text-blue-400 transition-colors" title="Forks">
-            <GitFork className="w-3.5 h-3.5 text-blue-400" />
+          <span className="flex items-center gap-1" title="Forks">
+            <GitFork className="size-3" strokeWidth={1.75} />
             {repo.forks_count}
           </span>
 
           {repo.open_issues_count > 0 && (
-            <span className="flex items-center gap-1 hover:text-amber-400 transition-colors" title="Open Issues">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span className="flex items-center gap-1" title="Open issues">
+              <AlertCircle className="size-3" strokeWidth={1.75} />
               {repo.open_issues_count}
             </span>
           )}
         </div>
 
         {formattedDate && (
-          <span className="flex items-center gap-1 text-gray-500 text-[11px]" title="Last Updated">
-            <Calendar className="w-3 h-3" />
+          <span className="flex items-center gap-1 font-mono text-[10px]" title="Last updated">
+            <Calendar className="size-3" strokeWidth={1.75} />
             {formattedDate}
           </span>
         )}
       </div>
-    </div>
+    </article>
   );
 }

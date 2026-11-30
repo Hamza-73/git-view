@@ -1,242 +1,147 @@
-"use client";
-
+import Link from "next/link";
+import { ArrowRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  GitBranch,
-  Users,
-  Sparkles,
-  Target,
-  Heart,
-  Github,
-  ArrowRight,
-  Code,
-  BarChart3,
-  Zap,
-  Shield,
-  Globe,
-  TrendingUp,
-  MoveRight,
-  Code2,
-} from "lucide-react";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import React from "react";
-import { Badge } from "@/components/ui/badge";
-import { useRouter } from "next/navigation";
+
+const PRINCIPLES = [
+  {
+    term: "Direct reads",
+    description: "Data is fetched in the browser from api.github.com. There is no proxy database in between.",
+  },
+  {
+    term: "No storage",
+    description: "Nothing about you is saved server-side. Theme and recent searches stay in localStorage.",
+  },
+  {
+    term: "No tracking",
+    description: "No analytics scripts, no cookies beyond the optional auth session, no ad pixels.",
+  },
+  {
+    term: "Optional auth",
+    description: "GitHub OAuth exists only for private repositories and a higher API rate limit.",
+  },
+];
+
+const STACK = [
+  ["Framework", "Next.js 15 · App Router"],
+  ["Styling", "Tailwind CSS v4"],
+  ["Components", "Radix UI primitives"],
+  ["Auth", "NextAuth.js · GitHub OAuth"],
+  ["Type", "Geist Sans & Geist Mono"],
+  ["Icons", "Lucide"],
+];
+
+const NOT_INCLUDED = [
+  "AI-written contribution summaries",
+  "Pull request analytics",
+  "Leaderboards or scoring",
+  "Server-side profiles or a database",
+];
 
 export default function AboutPage() {
-  const router = useRouter();
-
-  const features = [
-    {
-      icon: BarChart3,
-      title: "Comprehensive Analytics",
-      description:
-        "Track your pull requests, contributions, and repository metrics with detailed visualizations and insights.",
-    },
-    {
-      icon: Sparkles,
-      title: "AI-Powered Insights",
-      description:
-        "Get intelligent summaries of your contributions and personalized recommendations for improvement.",
-    },
-    {
-      icon: Shield,
-      title: "Privacy First",
-      description:
-        "Your data stays secure with GitHub OAuth. We only access what you explicitly authorize.",
-    },
-    {
-      icon: Globe,
-      title: "Beautiful Profiles",
-      description:
-        "Showcase your coding journey with stunning, shareable developer profiles that highlight your best work.",
-    },
-    {
-      icon: TrendingUp,
-      title: "Growth Tracking",
-      description:
-        "Monitor your development progress over time with activity charts and contribution patterns.",
-    },
-    {
-      icon: Zap,
-      title: "Real-time Data",
-      description:
-        "All metrics are live and synced with your GitHub activity for the most up-to-date information.",
-    },
-  ];
-
-  const stats = [
-    { label: "GitHub Integrations", value: "Seamless" },
-    { label: "Data Security", value: "Enterprise-grade" },
-    { label: "Profile Updates", value: "Real-time" },
-    { label: "Supported Repositories", value: "Unlimited" },
-  ];
-
-  const technologies = [
-    "Next.js",
-    "Tailwind CSS",
-    "Github API",
-    "NextAuth.js",
-    "Lucide Icons",
-    "Shadcn/ui",
-    "React",
-  ];
-
   return (
-    <div className="min-h-screen text-white bg-black">
-      <section className="relative py-20 px-4">
-        <div className="text-center container mx-auto max-w-4xl">
-          <div className="space-y-6 mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-700/20 rounded-full mb-6 border border-purple-800/40">
-              <Sparkles className="h-4 w-4 text-purple-400" />
-              <span className="text-sm">About GitView</span>
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold">
-              Elevating Developer <span className="text-purple-500">Storytelling</span>
-            </h1>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-8">
-              GitView transforms your GitHub activity into compelling visual narratives, helping developers showcase their journey and achievements with style.
-            </p>
-          </div>
-          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              className="cursor-pointer bg-purple-700 hover:bg-purple-600 text-white py-6 px-8 rounded-xl font-bold"
-              size="lg"
-              onClick={() => router.push("/dashboard")}
-            >
-              Get Started <MoveRight className="ml-2" />
-            </Button>
-            <Button
-              className="cursor-pointer bg-gray-900 hover:bg-gray-800 text-white border border-gray-800 py-6 px-8 rounded-xl font-bold"
-              size="lg"
-              onClick={() => router.push("/search")}
-            >
-              <Github className="mr-2" /> Explore Profiles
-            </Button>
-          </div>
-        </div>
-      </section>
+    <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:py-20">
+      <header className="max-w-2xl">
+        <p className="label-mono">About</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+          A thin layer over the GitHub API.
+        </h1>
+        <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">
+          git-view reads a public GitHub profile, lays the numbers out in a fixed
+          grid, and gets out of the way. It is deliberately small.
+        </p>
+      </header>
 
-      <section className="relative py-20 px-4">
-        <div className="text-center container mx-auto max-w-6xl">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="text-left space-y-4 max-w-4xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 rounded-full mb-4 border border-green-500/20">
-                <Target className="h-4 w-4 text-green-400" />{" "}
-                <span className="text-xs text-green-400 font-semibold">Our Mission</span>
+      <section className="mt-14 grid gap-10 border-t border-border pt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="space-y-4 text-[14px] leading-relaxed text-muted-foreground">
+          <p>
+            Most developer dashboards try to be a product: accounts, charts,
+            recommendations, generated summaries. git-view does one thing: it
+            shows what GitHub already knows about an account, using the same data
+            you could read yourself.
+          </p>
+          <p>
+            Every figure on a profile page comes from a REST request listed
+            openly on the page. Star totals are a sum, language percentages are
+            counts, and the contribution heatmap is GitHub&apos;s own chart. If a
+            number looks wrong, it is wrong at the source.
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-border bg-card">
+          <div className="border-b border-border px-4 py-3">
+            <p className="label-mono text-[10px]">Principles</p>
+          </div>
+          <dl>
+            {PRINCIPLES.map((item) => (
+              <div key={item.term} className="border-b border-border px-4 py-3 last:border-b-0">
+                <dt className="font-mono text-[11px] text-foreground">{item.term}</dt>
+                <dd className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                  {item.description}
+                </dd>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold">
-                Empowering Developers to Tell Their Story
-              </h2>
-              <div className="mt-3 space-y-3 text-gray-300 text-base">
-                <p>
-                  Every commit, pull request, and contribution tells a story. GitView believes that developers deserve beautiful, comprehensive profiles that truly reflect their skills, growth, and impact in the coding community.
-                </p>
-                <p>
-                  We are building the future of developer analytics—where data meets design, and code comes alive.
-                </p>
-                <p className="mt-6 inline-flex gap-2 items-center text-sm text-purple-400">
-                  <Heart className="w-4 h-4 fill-purple-400" /> Made with love for the developer community
-                </p>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="border-b border-border pb-3 text-[14px] font-medium">Stack</h2>
+          <dl className="mt-1">
+            {STACK.map(([term, value]) => (
+              <div
+                key={term}
+                className="flex items-baseline justify-between gap-6 border-b border-border py-2.5"
+              >
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {term}
+                </dt>
+                <dd className="text-right font-mono text-[12px]">{value}</dd>
               </div>
-            </div>
-            <div>
-              <Card className="bg-gray-900/60 border border-gray-800 text-white shadow-xl">
-                <CardHeader className="inline-flex items-center gap-4">
-                  <Code2 className="text-purple-500 w-6 h-6" />
-                  <CardTitle className="text-xl">Platform Stats</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-6">
-                    {stats.map((stat, index) => (
-                      <div key={index} className="text-center">
-                        <div className="text-2xl font-bold text-purple-400 mb-1">
-                          {stat.value}
-                        </div>
-                        <div className="text-xs text-gray-400">
-                          {stat.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <h2 className="border-b border-border pb-3 text-[14px] font-medium">
+            Not included, on purpose
+          </h2>
+          <ul className="mt-1">
+            {NOT_INCLUDED.map((item) => (
+              <li
+                key={item}
+                className="flex items-center gap-3 border-b border-border py-2.5 text-[13px] text-muted-foreground"
+              >
+                <X className="size-3.5 shrink-0 text-muted-foreground/50" strokeWidth={1.75} />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="relative py-20 px-4">
-        <div className="text-center container mx-auto max-w-6xl">
-          <div className="space-y-4 mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-700/20 rounded-full mb-4 border border-purple-800/40">
-              <Sparkles className="h-4 w-4 text-purple-400" />
-              <span className="text-sm">Features</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold">
-              Everything You Need to Shine
-            </h2>
-            <p className="text-base text-gray-400 max-w-2xl mx-auto">
-              Comprehensive tools and insights to create the perfect developer portfolio.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-            {features.map((feature, index) => (
-              <Card
-                key={index}
-                className="bg-gray-900/60 rounded-xl border border-gray-800 text-white hover:border-purple-500/50 transition-colors text-left"
-              >
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-950 text-purple-400 rounded-lg border border-purple-800/40">
-                      <feature.icon className="w-5 h-5" />
-                    </div>
-                    <CardTitle className="text-base font-semibold">
-                      {feature.title}
-                    </CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-gray-400 leading-relaxed">{feature.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="relative py-20 px-4">
-        <div className="text-center container mx-auto max-w-4xl">
-          <div className="space-y-4 mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-700/20 rounded-full mb-4 border border-purple-800/40">
-              <Sparkles className="h-4 w-4 text-purple-400" />
-              <span className="text-sm">Technology</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold">
-              Built with Modern Technologies
-            </h2>
-            <p className="text-base text-gray-400 max-w-2xl mx-auto">
-              GitView is crafted using cutting-edge web technologies to ensure performance, security, and an exceptional user experience.
-            </p>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3 justify-center">
-            {technologies.map((elm, index) => (
-              <Badge
-                key={index}
-                className="bg-purple-950 text-purple-300 border border-purple-800/50 py-2 px-5 rounded-full text-xs font-semibold"
-              >
-                {elm}
-              </Badge>
-            ))}
-          </div>
+      <section className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
+        <p className="text-[13px] text-muted-foreground">
+          Start with a public account, or open your own dashboard.
+        </p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild size="lg" className="h-10 px-4 text-[13px] font-medium">
+            <Link href="/dashboard">
+              Open dashboard
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="h-10 border-border bg-transparent px-4 text-[13px] font-medium hover:bg-accent"
+          >
+            <Link href="/search">
+              <Search className="size-4" />
+              Search profiles
+            </Link>
+          </Button>
         </div>
       </section>
     </div>

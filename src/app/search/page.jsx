@@ -1,73 +1,75 @@
 "use client";
 
-import React from "react";
 import UserSearchBar from "@/components/stats/UserSearchBar";
-import { Search, Sparkles, TrendingUp, Users, Github, ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 const FEATURED_PROFILES = [
-  { username: "torvalds", name: "Linus Torvalds", bio: "Creator of Linux & Git", avatar: "https://github.com/torvalds.png" },
-  { username: "gaearon", name: "Dan Abramov", bio: "Co-author of Redux & Create React App", avatar: "https://github.com/gaearon.png" },
-  { username: "shadcn", name: "shadcn", bio: "Creator of shadcn/ui & Taxonomy", avatar: "https://github.com/shadcn.png" },
-  { username: "yyx990803", name: "Evan You", bio: "Creator of Vue.js & Vite", avatar: "https://github.com/yyx990803.png" },
-  { username: "rich-harris", name: "Rich Harris", bio: "Creator of Svelte & Rollup", avatar: "https://github.com/rich-harris.png" },
-  { username: "tj", name: "TJ Holowaychuk", bio: "Apex, Apex Ping, Express.js creator", avatar: "https://github.com/tj.png" },
+  { username: "torvalds", name: "Linus Torvalds", bio: "Creator of Linux & Git" },
+  { username: "gaearon", name: "Dan Abramov", bio: "Co-author of Redux & Create React App" },
+  { username: "shadcn", name: "shadcn", bio: "Creator of shadcn/ui" },
+  { username: "yyx990803", name: "Evan You", bio: "Creator of Vue.js & Vite" },
+  { username: "rich-harris", name: "Rich Harris", bio: "Creator of Svelte & Rollup" },
+  { username: "tj", name: "TJ Holowaychuk", bio: "Creator of Express.js" },
 ];
 
 export default function SearchPage() {
   return (
-    <div className="min-h-screen bg-black text-white px-4 py-12">
-      <div className="max-w-4xl mx-auto space-y-12">
-        {/* Title */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/50">
-            <Sparkles className="w-3.5 h-3.5" /> Explore Any GitHub Developer
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
-            Search GitHub <span className="text-purple-500">Profiles</span>
-          </h1>
-          <p className="text-gray-400 text-base max-w-xl mx-auto">
-            Analyze repository metrics, language breakdowns, star counts, and contribution activity for any developer on GitHub.
-          </p>
-        </div>
-
-        {/* Search Bar */}
-        <UserSearchBar placeholder="Enter GitHub username (e.g. torvalds, gaearon)..." />
-
-        {/* Featured Profiles Section */}
-        <div className="space-y-6 pt-6">
-          <div className="flex items-center justify-between border-b border-gray-800 pb-3">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-purple-400" /> Featured Developers
-            </h2>
-            <span className="text-xs text-gray-500">Popular open-source builders</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {FEATURED_PROFILES.map((profile) => (
-              <Link
-                key={profile.username}
-                href={`/user/${profile.username}`}
-                className="group bg-gray-900/60 border border-gray-800 hover:border-purple-500/50 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-purple-950/30"
-              >
-                <img
-                  src={profile.avatar}
-                  alt={profile.name}
-                  className="w-12 h-12 rounded-full border border-purple-600/40 group-hover:scale-105 transition-transform"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-white group-hover:text-purple-400 transition-colors truncate">
-                    {profile.name}
-                  </h3>
-                  <p className="text-xs text-purple-400 font-mono">@{profile.username}</p>
-                  <p className="text-[11px] text-gray-400 truncate mt-1">{profile.bio}</p>
-                </div>
-                <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all shrink-0" />
-              </Link>
-            ))}
-          </div>
+    <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:py-20">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="label-mono">Explore</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Search GitHub profiles
+        </h1>
+        <p className="mx-auto mt-3 max-w-lg text-[14px] leading-relaxed text-muted-foreground">
+          Repository counts, star and fork totals, language mix, and a year of
+          contributions. Any public account, no sign-in.
+        </p>
+        <div className="mt-8">
+          <UserSearchBar placeholder="Enter a GitHub username…" />
         </div>
       </div>
+
+      <section className="mt-16">
+        <div className="flex items-baseline justify-between border-b border-border pb-3">
+          <h2 className="text-[14px] font-medium">Featured developers</h2>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            popular open source
+          </span>
+        </div>
+
+        <ul className="hairline-grid mt-6 grid sm:grid-cols-2">
+          {FEATURED_PROFILES.map((profile) => (
+            <li key={profile.username}>
+              <Link
+                href={`/user/${profile.username}`}
+                className="group flex items-center gap-3 p-4 transition-colors hover:bg-accent/40"
+              >
+                <img
+                  src={`https://github.com/${profile.username}.png`}
+                  alt=""
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="size-9 shrink-0 rounded-full border border-border object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="truncate text-[13px] font-medium">{profile.name}</h3>
+                    <span className="truncate font-mono text-[11px] text-muted-foreground">
+                      @{profile.username}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
+                    {profile.bio}
+                  </p>
+                </div>
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
